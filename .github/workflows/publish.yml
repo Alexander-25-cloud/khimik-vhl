@@ -24,7 +24,15 @@ jobs:
         with:
           node-version: '22'
       - name: Загрузить данные ВХЛ
-        run: node update-stats-node.js
+        run: |
+          for attempt in 1 2 3; do
+            if node update-stats-node.js; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "ВХЛ недоступна, повтор через 2 минуты"
+              sleep 120
+            fi
+          done
+          exit 1
       - name: Подготовить сайт
         run: |
           mkdir public
